@@ -1,3 +1,5 @@
+import { enterpriseRouter } from "../enterprise/enterprise.routes.js";
+import { reportsRouter } from "../reports/reports.routes.js";
 import { inventoryRouter } from "../inventory/inventory.routes.js";
 import { salesRouter } from "../sales/sales.routes.js";
 import { financeRouter } from "../finance/finance.routes.js";
@@ -47,3 +49,6 @@ organizationsRouter.use("/:organizationId/suppliers", suppliersRouter);
 organizationsRouter.use("/:organizationId/products", inventoryRouter);
 organizationsRouter.use("/:organizationId/sales", salesRouter);
 organizationsRouter.use("/:organizationId/finance", financeRouter);
+
+organizationsRouter.use("/:organizationId/reports", reportsRouter);
+organizationsRouter.use("/:organizationId", enterpriseRouter);

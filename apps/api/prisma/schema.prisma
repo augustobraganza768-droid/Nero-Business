@@ -37,6 +37,10 @@ model Organization {
   stockMovements StockMovement[]
   sales Sale[]
   financialEntries FinancialEntry[]
+  employees Employee[]
+  notifications BusinessNotification[]
+  auditEvents AuditEvent[]
+  settings BusinessSettings?
 
   @@map("organizations")
 }
@@ -381,4 +385,50 @@ model FinancialEntry {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   @@index([organizationId, currency, kind])
   @@map("financial_entries")
+}
+
+model Employee {
+ id String @id @default(uuid())
+ organizationId String
+ name String
+ email String?
+ department String
+ position String
+ active Boolean @default(true)
+ createdAt DateTime @default(now())
+ updatedAt DateTime @updatedAt
+ organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+ @@index([organizationId, active])
+ @@map("employees")
+}
+model BusinessNotification {
+ id String @id @default(uuid())
+ organizationId String
+ title String
+ message String
+ readAt DateTime?
+ createdAt DateTime @default(now())
+ organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+ @@index([organizationId, createdAt])
+ @@map("business_notifications")
+}
+model AuditEvent {
+ id String @id @default(uuid())
+ organizationId String
+ actorId String
+ action String
+ resourceId String?
+ createdAt DateTime @default(now())
+ organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+ @@index([organizationId, createdAt])
+ @@map("audit_events")
+}
+model BusinessSettings {
+ organizationId String @id
+ language String @default("es")
+ currency Currency @default(ARS)
+ timezone String @default("America/Argentina/Buenos_Aires")
+ updatedAt DateTime @updatedAt
+ organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+ @@map("business_settings")
 }
