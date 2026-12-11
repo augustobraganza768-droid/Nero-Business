@@ -1,0 +1,305 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum OrganizationStatus {
+  ACTIVE
+  SUSPENDED
+  ARCHIVED
+}
+
+enum MembershipStatus {
+  ACTIVE
+  INVITED
+  SUSPENDED
+}
+
+model Organization {
+  id          String             @id @default(uuid())
+  name        String
+  slug        String             @unique
+  description String?
+  status      OrganizationStatus @default(ACTIVE)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships Membership[]
+  roles       Role[]
+  customers   Customer[]
+  suppliers   Supplier[]
+
+  @@map("organizations")
+}
+
+model User {
+  id           String  @id @default(uuid())
+  email        String  @unique
+  passwordHash String?
+  firstName    String
+  lastName     String
+  avatarUrl    String?
+  isActive     Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  memberships             Membership[]
+  sessions                Session[]
+  externalIdentities      ExternalIdentity[]
+  emailVerifiedAt         DateTime?
+  emailVerificationTokens EmailVerificationToken[]
+  passwordResetTokens     PasswordResetToken[]
+
+  @@map("users")
+}
+
+model Membership {
+  id             String           @id @default(uuid())
+  organizationId String
+  userId         String
+  status         MembershipStatus @default(INVITED)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization     @relation(fields: [organizationId], references: [id])
+  user         User             @relation(fields: [userId], references: [id])
+  roles        MembershipRole[]
+
+  @@unique([organizationId, userId])
+  @@unique([organizationId, id])
+  @@index([userId])
+  @@map("memberships")
+}
+
+model Role {
+  id             String  @id @default(uuid())
+  organizationId String
+  name           String
+  description    String?
+  isSystem       Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization Organization     @relation(fields: [organizationId], references: [id])
+  permissions  RolePermission[]
+  memberships  MembershipRole[]
+
+  @@unique([organizationId, name])
+  @@unique([organizationId, id])
+  @@map("roles")
+}
+
+model Permission {
+  id          String  @id @default(uuid())
+  code        String  @unique
+  module      String
+  action      String
+  description String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  roles RolePermission[]
+
+  @@unique([module, action])
+  @@map("permissions")
+}
+
+model RolePermission {
+  roleId       String
+  permissionId String
+
+  createdAt DateTime @default(now())
+
+  role       Role       @relation(fields: [roleId], references: [id], onDelete: Cascade)
+  permission Permission @relation(fields: [permissionId], references: [id], onDelete: Restrict)
+
+  @@id([roleId, permissionId])
+  @@index([permissionId])
+  @@map("role_permissions")
+}
+
+model MembershipRole {
+  organizationId String
+  membershipId   String
+  roleId         String
+
+  createdAt DateTime @default(now())
+
+  membership Membership @relation(fields: [organizationId, membershipId], references: [organizationId, id], onDelete: Cascade)
+  role       Role       @relation(fields: [organizationId, roleId], references: [organizationId, id], onDelete: Cascade)
+
+  @@id([membershipId, roleId])
+  @@index([organizationId, roleId])
+  @@map("membership_roles")
+}
+
+model Session {
+  id                String    @id @default(uuid())
+  userId            String
+  ipAddress         String?
+  userAgent         String?
+  expiresAt         DateTime
+  revokedAt         DateTime?
+  revocationReason  String?
+  lastActivityAt    DateTime  @default(now())
+  reauthenticatedAt DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  user          User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  refreshTokens RefreshToken[]
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@index([userId, revokedAt])
+  @@map("sessions")
+}
+
+model RefreshToken {
+  id         String    @id @default(uuid())
+  sessionId  String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  revokedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  session Session @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+enum IdentityProvider {
+  GOOGLE
+}
+
+model ExternalIdentity {
+  id                String           @id @default(uuid())
+  userId            String
+  provider          IdentityProvider
+  providerAccountId String
+  email             String?
+  emailVerified     Boolean          @default(false)
+  displayName       String?
+  avatarUrl         String?
+  lastLoginAt       DateTime?
+  createdAt         DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@unique([userId, provider])
+  @@index([userId])
+  @@map("external_identities")
+}
+
+model GoogleAuthChallenge {
+  id          String                 @id @default(uuid())
+  nonceHash   String                 @unique
+  bindingHash String
+  purpose     GoogleChallengePurpose @default(LOGIN)
+  userId      String?
+  sessionId   String?
+  expiresAt   DateTime
+  consumedAt  DateTime?
+  createdAt   DateTime               @default(now())
+
+  @@index([expiresAt])
+  @@index([userId, sessionId])
+  @@map("google_auth_challenges")
+}
+
+model EmailVerificationToken {
+  id         String    @id @default(uuid())
+  userId     String
+  email      String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("email_verification_tokens")
+}
+
+model PasswordResetToken {
+  id         String    @id @default(uuid())
+  userId     String
+  email      String
+  tokenHash  String    @unique
+  expiresAt  DateTime
+  consumedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model LoginProtection {
+  id              String    @id @default(uuid())
+  identifierHash  String    @unique
+  failedAttempts  Int       @default(0)
+  windowStartedAt DateTime  @default(now())
+  lastAttemptAt   DateTime  @default(now())
+  lockedUntil     DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+
+  @@index([lockedUntil])
+  @@index([lastAttemptAt])
+  @@map("login_protections")
+}
+
+enum GoogleChallengePurpose {
+  LOGIN
+  LINK_ACCOUNT
+  REAUTHENTICATE
+}
+
+model Customer {
+  id String @id @default(uuid())
+  organizationId String
+  name String
+  email String?
+  phone String?
+  notes String?
+  archivedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  @@index([organizationId, archivedAt, name])
+  @@map("customers")
+}
+
+model Supplier {
+  id String @id @default(uuid())
+  organizationId String
+  name String
+  email String?
+  phone String?
+  notes String?
+  archivedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  @@index([organizationId, archivedAt, name])
+  @@map("suppliers")
+}

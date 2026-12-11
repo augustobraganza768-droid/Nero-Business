@@ -1,0 +1,28 @@
+{
+  "name": "nero-business",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Nero Business - Enterprise Management System",
+  "author": "Julio Augusto Braganza",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "scripts": {
+    "dev:api": "npm run dev --workspace @nero-business/api",
+    "build:api": "npm run build --workspace @nero-business/api",
+    "typecheck:api": "npm run typecheck --workspace @nero-business/api",
+    "db:generate": "npm run db:generate --workspace @nero-business/api",
+    "db:validate": "npm run db:validate --workspace @nero-business/api",
+    "db:status": "npm run db:status --workspace @nero-business/api",
+    "docker:up": "docker compose up -d",
+    "docker:down": "docker compose down",
+    "docker:status": "docker compose ps"
+  },
+  "overrides": {
+    "effect": "3.22.6"
+  }
+}

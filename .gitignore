@@ -1,0 +1,54 @@
+
+# Dependencies
+node_modules/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Build outputs
+dist/
+build/
+.next/
+.vite/
+*.tsbuildinfo
+
+# Generated Prisma client
+apps/api/src/generated/prisma/
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# Database backups
+*.dump
+*.backup
+
+# Cache and temporary files
+.cache/
+tmp/
+temp/
+
+# Editors and IDEs
+.vscode/
+.idea/
+
+# Operating systems
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Local AI development tooling
+.agents/
+.claude/
+.windsurf/
+skills-lock.json
