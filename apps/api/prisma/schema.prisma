@@ -33,6 +33,10 @@ model Organization {
   roles       Role[]
   customers   Customer[]
   suppliers   Supplier[]
+  products Product[]
+  stockMovements StockMovement[]
+  sales Sale[]
+  financialEntries FinancialEntry[]
 
   @@map("organizations")
 }
@@ -302,4 +306,79 @@ model Supplier {
   organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
   @@index([organizationId, archivedAt, name])
   @@map("suppliers")
+}
+
+enum Currency {
+  ARS
+  USD
+}
+enum EntryKind {
+  INCOME
+  EXPENSE
+}
+model Product {
+  id String @id @default(uuid())
+  organizationId String
+  sku String
+  name String
+  price Decimal @db.Decimal(18,2)
+  cost Decimal @db.Decimal(18,2)
+  currency Currency
+  stock Int @default(0)
+  archivedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  movements StockMovement[]
+  lines SaleLine[]
+  @@unique([organizationId, sku])
+  @@unique([organizationId, id])
+  @@map("products")
+}
+model StockMovement {
+  id String @id @default(uuid())
+  organizationId String
+  productId String
+  quantity Int
+  reason String
+  createdAt DateTime @default(now())
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  product Product @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  @@index([organizationId, createdAt])
+  @@map("stock_movements")
+}
+model Sale {
+  id String @id @default(uuid())
+  organizationId String
+  currency Currency
+  total Decimal @db.Decimal(18,2)
+  createdAt DateTime @default(now())
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  lines SaleLine[]
+  @@unique([organizationId, id])
+  @@index([organizationId, createdAt])
+  @@map("sales")
+}
+model SaleLine {
+  id String @id @default(uuid())
+  organizationId String
+  saleId String
+  productId String
+  quantity Int
+  unitPrice Decimal @db.Decimal(18,2)
+  sale Sale @relation(fields: [organizationId, saleId], references: [organizationId, id], onDelete: Restrict)
+  product Product @relation(fields: [organizationId, productId], references: [organizationId, id], onDelete: Restrict)
+  @@map("sale_lines")
+}
+model FinancialEntry {
+  id String @id @default(uuid())
+  organizationId String
+  kind EntryKind
+  currency Currency
+  amount Decimal @db.Decimal(18,2)
+  description String
+  createdAt DateTime @default(now())
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  @@index([organizationId, currency, kind])
+  @@map("financial_entries")
 }

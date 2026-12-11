@@ -1,3 +1,6 @@
+import { inventoryRouter } from "../inventory/inventory.routes.js";
+import { salesRouter } from "../sales/sales.routes.js";
+import { financeRouter } from "../finance/finance.routes.js";
 import { Router } from "express";
 import { z } from "zod";
 import { prisma } from "../../config/database.js";
@@ -40,3 +43,7 @@ organizationsRouter.patch("/:organizationId", requirePermission("organizations.u
 });
 organizationsRouter.use("/:organizationId/customers", customersRouter);
 organizationsRouter.use("/:organizationId/suppliers", suppliersRouter);
+
+organizationsRouter.use("/:organizationId/products", inventoryRouter);
+organizationsRouter.use("/:organizationId/sales", salesRouter);
+organizationsRouter.use("/:organizationId/finance", financeRouter);
