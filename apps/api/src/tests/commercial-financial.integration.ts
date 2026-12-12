@@ -83,6 +83,6 @@ async function main() {
       await disconnectDatabase();
     }
   }
-  console.log(`${passed}/25 COMMERCIAL AND FINANCIAL CHECKS PASSED; CLEANUP COMPLETE`);
+  console.log(`${passed}/26 COMMERCIAL AND FINANCIAL CHECKS PASSED; CLEANUP COMPLETE`);
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });

@@ -120,6 +120,7 @@ export async function loginWithGoogleIdentity(
           lastName: identity.lastName,
           avatarUrl: identity.avatarUrl,
           passwordHash: null,
+          emailVerifiedAt: identity.email.toLowerCase().endsWith("@gmail.com") ? new Date() : null,
           isActive: true,
 
           externalIdentities: {
