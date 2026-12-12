@@ -1,81 +1,27 @@
+# Architecture
 
-# Nero Business — System Architecture
+## System context
 
-## Architectural Style
+```mermaid
+flowchart LR
+  U[Browser / React] -->|REST JSON| A[Express API]
+  U --> G[Google Identity Services]
+  A -->|Prisma / pg| D[(PostgreSQL)]
+  A -->|SMTP| M[Mailpit in development]
+  A -->|ID token verification| G
+```
 
-Modular Monolith with Multi-Tenant Architecture.
+The npm workspace contains `apps/web` and `apps/api`. The backend is a modular monolith: authentication, organizations, customers, suppliers, inventory, sales, finance, enterprise, reports and intelligence. Prisma migrations version the shared relational schema. Zod validates input; middleware enforces authentication and permission checks.
 
-## Application Layers
+## Design decisions
 
-1. Presentation Layer
-2. HTTP and API Layer
-3. Application Services
-4. Domain and Business Logic
-5. Data Access Layer
-6. Infrastructure Layer
+- Shared database with organization identifiers and scoped queries, rather than one database per customer. Composite membership/role relationships constrain cross-organization assignment. Database RLS is not claimed.
+- Role and permission catalog seeded before organization creation; organization owners receive system roles. A complete custom-role administration UI is not claimed.
+- Inventory and sales operations use transactional database writes. Financial entries are separate from sales; no automatic accounting reconciliation is promised.
+- Currency totals remain separate. The intelligence endpoint requires intelligence, inventory, sales and finance read permissions.
+- Financial forecasts extrapolate totals from the previous 30 complete UTC days to 30/60/90 days, only when at least five entries exist for that currency. This is a simple statistical estimate using JavaScript numbers, not a trained model. No seasonality or uncertainty interval is modeled.
+- Local development uses PostgreSQL and Mailpit in Docker; the API and web app run on the host.
 
-## Backend Modules
+## Tradeoffs
 
-- Auth
-- Organizations
-- Users
-- Permissions
-- Customers
-- Inventory
-- Sales
-- Finance
-- Employees
-- Suppliers
-- Reports
-- Notifications
-- Audit
-- Intelligence
-- Dashboard
-- Settings
-
-## Multi-Tenancy
-
-Organizations represent independent business tenants.
-
-Users access organizations through memberships.
-
-Roles and permissions are evaluated within the
-corresponding organization context.
-
-Business resources must be scoped to their organization.
-
-## Database
-
-PostgreSQL provides relational persistence.
-
-Prisma manages database access, schemas and migrations.
-
-Transactions protect operations requiring consistency.
-
-## API
-
-REST API with versioned endpoints.
-
-Base path:
-
-    /api/v1
-
-## Design Principles
-
-- Separation of concerns
-- Single responsibility
-- Maintainability
-- Explicit dependencies
-- Reusable components
-- Testability
-- Secure by design
-
-## Future Evolution
-
-- Automated CI/CD
-- Structured logging
-- Observability
-- Distributed caching
-- Background jobs
-- Business intelligence
-- Horizontal scalability
+A modular monolith minimizes deployment complexity. Tenant isolation depends on correct application authorization and database constraints. Local host URLs, single-process rate limits and synchronous email delivery need review before public deployment.

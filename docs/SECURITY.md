@@ -1,78 +1,15 @@
+# Security
 
-# Nero Business — Security Architecture
+## Implemented controls
 
-## Security Principles
+Password hashing with bcrypt; signed expiring JWT access tokens; hashed rotating refresh tokens with reuse detection; HttpOnly refresh cookies; session revocation; email verification and recovery; recent authentication for sensitive account linking; Google ID token and nonce validation; no automatic linking by matching email alone. New Gmail accounts can receive verified status from Google under the implemented checks.
 
-- Least privilege
-- Defense in depth
-- Secure defaults
-- Tenant isolation
-- Explicit authorization
-- Transactional consistency
-- Protection of sensitive credentials
+Organization-scoped RBAC and resource filters, Zod validation, CSRF origin/header checks, Helmet, CORS and rate limits provide defense in depth. Audit events cover selected business actions, not every system event.
 
-## Authentication
+## Local versus production
 
-Passwords are protected using bcrypt.
+Never commit `.env`, database dumps, private keys or actual credentials. Review `.env.example` and Git history before publishing. Rotate any exposed credentials. The production CORS/CSRF configuration currently fails closed; the browser API URL and database host are local. Configure trusted origins, HTTPS, secure cookies, database connectivity, SMTP, Google origins and proxy-aware rate limits before deployment. Do not expose Mailpit or PostgreSQL publicly.
 
-Access tokens use signed JWTs with expiration,
-issuer and audience validation.
+## Remaining work
 
-Refresh tokens are stored as cryptographic hashes
-and rotated after successful use.
-
-Detected refresh token reuse revokes the
-associated session.
-
-## Authorization
-
-Role-Based Access Control is scoped to organizations.
-
-Permissions are assigned through roles and memberships.
-
-Business operations must validate organization
-membership, permissions and resource ownership.
-
-## Account Protection
-
-- Email verification
-- Account-level login protection
-- Password recovery tokens
-- Secure password changes
-- Session revocation
-- Recent authentication checks
-- Context-bound Google challenges
-
-## Data Protection
-
-- Environment-based secret management
-- Hashed passwords and sensitive tokens
-- HTTP-only refresh token cookies
-- CSRF protection
-- Input validation
-- Database transactions
-
-## Production Security Requirements
-
-The following items remain pending:
-
-- Distributed rate limiting
-- Production HTTPS configuration
-- Production CORS and CSRF configuration
-- Complete Google linking end-to-end tests
-- Strong Google reauthentication verification
-- Google email ownership review
-- Atomic coordination of login protection
-- Reliable email delivery and retry mechanisms
-- Complete tenant isolation tests
-- Database backup and recovery procedures
-- Dependency compatibility review
-- Security monitoring and audit logging
-- Independent security assessment
-
-## Security Status
-
-Nero Business is currently a development project.
-
-Existing security controls require further testing
-and operational hardening before production deployment.
+Independent security review, comprehensive tenant isolation tests, transactional authorization race review, distributed rate limiting, backup/restore drills, monitoring, full audit coverage and browser security tests. Dependency audit findings alone do not establish security. Use synthetic data in any public demo. Report vulnerabilities privately to the repository owner; do not post secrets in issues.
