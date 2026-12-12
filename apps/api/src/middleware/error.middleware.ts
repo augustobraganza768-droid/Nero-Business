@@ -179,12 +179,27 @@ export const errorHandler: ErrorRequestHandler = (
 
   // Unexpected internal errors
 
-  console.error("[NERO BUSINESS] Unhandled error", {
-    name:
-      error instanceof Error
-        ? error.name
-        : "UnknownError",
-  });
+console.error("[NERO BUSINESS] Unhandled error", {
+  name:
+    error instanceof Error
+      ? error.name
+      : "UnknownError",
+
+  method: _req.method,
+
+  code:
+    error instanceof Prisma.PrismaClientKnownRequestError
+      ? error.code
+      : undefined,
+
+  stackFrames:
+    error instanceof Error
+      ? error.stack
+          ?.split("\n")
+          .filter((line) => /^\s+at\s/.test(line))
+          .slice(0, 8)
+      : undefined,
+});
 
   sendError(
     res,
