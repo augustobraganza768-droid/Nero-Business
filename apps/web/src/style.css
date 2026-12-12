@@ -169,3 +169,5 @@ body::before{z-index:-1;inset:-12%;opacity:.85;background:linear-gradient(#aeb7a
 @keyframes qi-float{0%,100%{transform:translateY(-3px);filter:drop-shadow(0 0 7px #b4c7a344)}50%{transform:translateY(3px);filter:drop-shadow(0 0 14px #b4c7a388)}}
 @media(max-width:560px){.command-intelligence .neural-core.quantum-identity{width:112px;height:112px}}
 @media(prefers-reduced-motion:reduce){.quantum-identity .qi-outer,.quantum-identity .qi-inner,.quantum-identity .qi-emblem{animation:none!important}}
+
+.legal-footer{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin:24px 0;color:#b9c6b5;font-size:13px}.legal-footer a{color:#d8e3d2;text-decoration:underline;text-underline-offset:4px}.legal-footer a:focus-visible{outline:2px solid #d8e3d2;outline-offset:4px}
