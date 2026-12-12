@@ -6,7 +6,7 @@ import {GoogleLogin} from './GoogleLogin';
 type Item=Record<string,unknown>;
 let token='';
 let refreshing:Promise<void>|null=null;
-const base='http://localhost:3000/api/v1';
+const base=location.port==='5173' && location.hostname==='localhost' ? 'http://localhost:3000/api/v1' : '/api/v1';
 async function raw(path:string,method='GET',body?:unknown){const r=await fetch(base+path,{method,credentials:'include',headers:{'Content-Type':'application/json','X-Nero-CSRF':'1',...(token?{Authorization:`Bearer ${token}`}:{})},...(body===undefined?{}:{body:JSON.stringify(body)})});return r;}
 async function decode(r:Response){if(r.status===204)return null;const j=await r.json();if(!r.ok)throw new Error(({RESOURCE_CONFLICT:'Ya existe un registro con estos datos. Revisa el identificador o SKU.',VALIDATION_ERROR:'Revisa los campos del formulario.',EMAIL_VERIFICATION_REQUIRED:'Verifica tu correo antes de continuar.',FORBIDDEN:'No tienes permisos para esta operación.'} as Record<string,string>)[j.error?.code]??j.error?.message??`HTTP ${r.status}`);return j.data;}
 async function refresh(){if(!refreshing)refreshing=(async()=>{try{const d=await decode(await raw('/auth/refresh','POST'));token=d.tokens.accessToken;}catch(e){token='';window.dispatchEvent(new Event('nero-session-expired'));throw e;}})().finally(()=>{refreshing=null});return refreshing;}

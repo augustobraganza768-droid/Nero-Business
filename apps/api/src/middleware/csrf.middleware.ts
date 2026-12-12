@@ -1,7 +1,7 @@
 
 import type { RequestHandler } from "express";
 
-import { env } from "../config/env.js";
+import { trustedOrigins } from "../config/env.js";
 
 import {
   sendError,
@@ -10,11 +10,7 @@ import {
 // Allowed frontend origins
 
 const TRUSTED_ORIGINS: ReadonlySet<string> =
-  new Set(
-    env.NODE_ENV === "production"
-      ? []
-      : ["http://localhost:5173"],
-  );
+  new Set(trustedOrigins);
 
 // HTTP methods that must not modify data
 

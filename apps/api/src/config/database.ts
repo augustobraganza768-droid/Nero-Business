@@ -3,14 +3,14 @@ import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../generated/prisma/client.js";
 import { env } from "./env.js";
 
-const connectionString =
-  `postgresql://${encodeURIComponent(env.POSTGRES_USER)}` +
-  `:${encodeURIComponent(env.POSTGRES_PASSWORD)}` +
+const localConnectionString =
+  `postgresql://${encodeURIComponent(env.POSTGRES_USER ?? "")}` +
+  `:${encodeURIComponent(env.POSTGRES_PASSWORD ?? "")}` +
   `@127.0.0.1:${env.POSTGRES_PORT}` +
-  `/${encodeURIComponent(env.POSTGRES_DB)}?schema=public`;
+  `/${encodeURIComponent(env.POSTGRES_DB ?? "")}?schema=public`;
 
 const adapter = new PrismaPg({
-  connectionString,
+  connectionString: env.NODE_ENV === "production" ? env.DATABASE_URL! : localConnectionString,
 });
 
 export const prisma = new PrismaClient({

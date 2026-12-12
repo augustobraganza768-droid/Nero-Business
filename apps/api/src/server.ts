@@ -79,7 +79,7 @@ async function bootstrap(): Promise<void> {
 
     server = app.listen(
       env.PORT,
-      "127.0.0.1",
+      env.NODE_ENV === "production" ? "0.0.0.0" : "127.0.0.1",
     );
 
     server.once("listening", () => {

@@ -35,11 +35,12 @@ const envSchema = z.object({
 
   // PostgreSQL configuration
 
-  POSTGRES_USER: z.string().min(1),
+  DATABASE_URL: z.string().url().optional(),
+  POSTGRES_USER: z.string().min(1).optional(),
 
-  POSTGRES_PASSWORD: z.string().min(1),
+  POSTGRES_PASSWORD: z.string().min(1).optional(),
 
-  POSTGRES_DB: z.string().min(1),
+  POSTGRES_DB: z.string().min(1).optional(),
 
   POSTGRES_PORT: z.coerce
     .number()
@@ -98,16 +99,17 @@ const envSchema = z.object({
 
   // SMTP configuration
 
-  SMTP_HOST: z.string().min(1),
+  BREVO_API_KEY: z.string().min(1).optional(),
+  SMTP_HOST: z.string().min(1).default("127.0.0.1"),
 
   SMTP_PORT: z.coerce
     .number()
     .int()
     .min(1)
-    .max(65535),
+    .max(65535).default(1025),
 
   SMTP_SECURE: z
-    .enum(["true", "false"])
+    .enum(["true", "false"]).default("false")
     .transform((value) => value === "true"),
 
   SMTP_USER: z.string().default(""),
@@ -145,3 +147,13 @@ if (!result.success) {
 // Export validated environment
 
 export const env = result.data;
+if (env.NODE_ENV === "production") {
+  const url = new URL(env.FRONTEND_URL);
+  if (!env.DATABASE_URL || !env.BREVO_API_KEY || url.protocol !== "https:" || url.origin !== env.FRONTEND_URL) {
+    throw new Error("Production requires DATABASE_URL, BREVO_API_KEY and an exact HTTPS FRONTEND_URL origin");
+  }
+} else if (!env.POSTGRES_USER || !env.POSTGRES_PASSWORD || !env.POSTGRES_DB) {
+  throw new Error("Local PostgreSQL configuration is required");
+}
+export const trustedOrigins = env.NODE_ENV === "production" ? [env.FRONTEND_URL] : ["http://localhost:5173"];
+

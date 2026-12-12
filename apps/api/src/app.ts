@@ -4,7 +4,8 @@ import cors from "cors";
 import helmet from "helmet";
 import cookieParser from "cookie-parser";
 
-import { env } from "./config/env.js";
+import { fileURLToPath } from "node:url";
+import { env, trustedOrigins } from "./config/env.js";
 import { prisma } from "./config/database.js";
 
 import {
@@ -33,14 +34,21 @@ app.disable("x-powered-by");
 
 // Security headers
 
-app.use(helmet());
+if (env.NODE_ENV === "production") app.set("trust proxy", 1);
+app.use(helmet(env.NODE_ENV === "production" ? {
+  crossOriginOpenerPolicy: { policy: "same-origin-allow-popups" },
+  contentSecurityPolicy: { directives: {
+    scriptSrc: ["'self'", "https://accounts.google.com/gsi/client"],
+    styleSrc: ["'self'", "'unsafe-inline'", "https://accounts.google.com/gsi/style"],
+    frameSrc: ["https://accounts.google.com"],
+    connectSrc: ["'self'", "https://accounts.google.com/gsi/"],
+    imgSrc: ["'self'", "data:", "https://*.googleusercontent.com"],
+  } },
+} : {}));
 
 // Trusted frontend origins
 
-const allowedOrigins =
-  env.NODE_ENV === "production"
-    ? []
-    : ["http://localhost:5173"];
+const allowedOrigins = trustedOrigins;
 
 // CORS security configuration
 
@@ -94,7 +102,7 @@ app.use(cookieParser());
 
 // Main API endpoint
 
-app.get("/", (_req, res) => {
+app.get(env.NODE_ENV === "production" ? "/api" : "/", (_req, res) => {
   res.status(200).json({
     name: env.APP_NAME,
     edition: "Enterprise Edition",
@@ -140,6 +148,16 @@ app.get("/api/v1/health/database", async (_req, res) => {
 
 app.use("/api/v1/auth", authRouter);
 app.use("/api/v1/organizations", organizationsRouter);
+
+// Serve the frontend from the same HTTPS origin as the API.
+if (env.NODE_ENV === "production") {
+  const webDist = fileURLToPath(new URL("../../web/dist/", import.meta.url));
+  app.use(express.static(webDist, { index: false }));
+  app.get(/^(?!\/api(?:\/|$)).*$/, (_req, res) => {
+    res.setHeader("Cache-Control", "no-cache");
+    res.sendFile("index.html", { root: webDist });
+  });
+}
 
 // Not found handler
 
