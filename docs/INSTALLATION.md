@@ -1,4 +1,4 @@
-# Local installation (Windows PowerShell)
+﻿# Local installation (Windows PowerShell)
 
 Requirements: Node.js 24+, npm, Git, Docker Desktop with Compose, Google OAuth web client ID (authorized origin http://localhost:5173).
 
@@ -12,7 +12,7 @@ POSTGRES_USER=nero_admin
 POSTGRES_PASSWORD=REPLACE_WITH_LOCAL_PASSWORD
 POSTGRES_DB=nero_business
 POSTGRES_PORT=5432
-JWT_ACCESS_SECRET=REPLACE_WITH_128_HEX_CHARACTERS
+JWT_ACCESS_SECRET=<GENERATE_128_HEX_CHARACTERS>
 JWT_ACCESS_EXPIRES_IN=15m
 JWT_ISSUER=nero-business
 JWT_AUDIENCE=nero-business-api
