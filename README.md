@@ -2,7 +2,7 @@
 
 ### Enterprise Management Platform â€” Obsidian Edition
 
-![Version](https://img.shields.io/badge/Version-1.0-silver)
+![Version](https://img.shields.io/badge/Version-1.0.1-silver)
 ![Status](https://img.shields.io/badge/Status-Live_Demo-success)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178C6)
 ![React](https://img.shields.io/badge/React-61DAFB)
